@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoCall</title>
+
+<style>
+:root {
+    --gradient: linear-gradient(90deg, #ffd600, #a100ff, #ff4fd8);
+}
+
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #121212;
+    color: white;
+}
+
+/* QR MODAL */
+
+.qr-modal {
+    display: none;
+
+    position: fixed;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    background: rgba(0,0,0,0.72);
+
+    backdrop-filter: blur(6px);
+
+    z-index: 99999;
+
+    animation: fadeIn .2s ease;
+}
+
+.qr-window {
+    width: 420px;
+
+    margin: 70px auto;
+
+    padding: 28px;
+
+    border-radius: 28px;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(32,32,32,.96),
+            rgba(20,20,20,.96)
+        );
+
+    border: 1px solid rgba(255,255,255,.08);
+
+    box-shadow:
+        0 0 40px rgba(0,0,0,.55),
+        0 0 25px rgba(0,198,255,.15);
+
+    text-align: center;
+
+    color: white;
+}
+
+.qr-title {
+    font-size: 28px;
+    font-weight: bold;
+
+    margin-bottom: 8px;
+
+    background: linear-gradient(
+        90deg,
+        #00c6ff,
+        #7b2dff
+    );
+
+    -webkit-background-clip: text;
+
+    color: transparent;
+}
+
+.qr-subtitle {
+    opacity: .65;
+
+    margin-bottom: 24px;
+
+    font-size: 14px;
+}
+
+.qr-label {
+    text-align: left;
+
+    margin-bottom: 10px;
+
+    font-size: 13px;
+
+    opacity: .7;
+}
+
+.qr-link-box {
+    display: flex;
+
+    gap: 10px;
+
+    margin-bottom: 25px;
+}
+
+#serverLink {
+    flex: 1;
+
+    padding: 14px;
+
+    border: none;
+
+    border-radius: 14px;
+
+    background: #2a2a2a;
+
+    color: white;
+
+    font-size: 14px;
+}
+
+.copy-btn {
+    padding: 14px 18px;
+
+    border: none;
+
+    border-radius: 14px;
+
+    cursor: pointer;
+
+    font-weight: bold;
+
+    color: white;
+
+    background:
+        linear-gradient(
+            90deg,
+            #00c6ff,
+            #0072ff
+        );
+
+    transition: .2s;
+}
+
+.copy-btn:hover {
+    transform: scale(1.03);
+}
+
+.qr-code {
+    background: white;
+
+    padding: 18px;
+
+    border-radius: 24px;
+
+    width: fit-content;
+
+    margin: 0 auto 18px auto;
+
+    box-shadow:
+        0 0 30px rgba(255,255,255,.08);
+}
+
+.qr-hint {
+    opacity: .55;
+
+    font-size: 13px;
+
+    margin-bottom: 24px;
+}
+
+.close-qr-btn {
+    width: 100%;
+
+    padding: 16px;
+
+    border: none;
+
+    border-radius: 16px;
+
+    cursor: pointer;
+
+    color: white;
+
+    font-size: 15px;
+    font-weight: bold;
+
+    background:
+        linear-gradient(
+            90deg,
+            #7b2dff,
+            #00c6ff
+        );
+
+    transition: .2s;
+}
+
+.close-qr-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: #1e1e1e;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.6);
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.user-btn {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #00c6ff, #00ff9d);
+    border: none;
+    color: black;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.user-btn:hover {
+	box-shadow: 0 0 15px rgba(0,255,200,0.5);
+    transform: scale(1.05);
+}
+
+.user-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start; /* строго влево */
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.user-row input[type="checkbox"] {
+    margin: 0;
+    padding: 0;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0; /* не сжимается */
+}
+
+.user-row span {
+    display: block;
+    line-height: 16px; /* ровно под размер чекбокса */
+}
+
+#commUsers {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* ВСЕ элементы строго влево */
+}
+
+.user-row:hover {
+    background: #2a2a2a;
+    border-radius: 6px;
+}
+
+/* USER MENU */
+.user-menu {
+    position: absolute;
+    top: 60px;
+    right: 20px;
+    width: 260px;
+    background: #1e1e1e;
+    border-radius: 16px;
+    padding: 15px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    animation: fadeIn 0.2s ease;
+    z-index: 100;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px);}
+    to { opacity: 1; transform: translateY(0);}
+}
+
+.menu-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 0px;
+    align-self: center;
+}
+
+.menu-username {
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.menu-info {
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.leave-btn {
+    margin-top: 10px;
+    padding: 10px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    color: white;
+    background: linear-gradient(90deg, #ff4d6d, #ff0080);
+    transition: 0.2s;
+}
+
+.leave-btn:hover {
+    transform: scale(1.05);
+}
+
+/* LAYOUT */
+.container {
+    display: flex;
+    height: calc(100vh - 60px);
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 220px;
+    background: #1a1a1a;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.menu-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    border: none;
+    color: white;
+    cursor: pointer;
+    background: #2a2a2a;
+    transition: 0.2s;
+    font-size: 14px;
+}
+
+.menu-btn img {
+    width: 18px;
+}
+
+.menu-btn.active {
+    background: var(--gradient);
+    color: black;
+}
+
+.menu-btn:hover {
+    transform: translateX(3px);
+}
+
+/* VERSION */
+.version {
+    margin-top: auto;
+    font-size: 12px;
+    opacity: 0.6;
+}
+
+/* CHAT */
+.chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+#messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+/* MESSAGE */
+.message {
+    display: flex;
+    gap: 10px;
+    padding: 8px;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 0px;
+}
+
+.avatar, .menu-avatar {
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+
+.username {
+    font-weight: bold;
+}
+
+/* РОЛИ */
+.moderator {
+    background: linear-gradient(90deg, yellow, purple);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.founder {
+    background: linear-gradient(90deg, purple, cyan, yellow, red);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.server {
+    background: linear-gradient(90deg, red, white);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+/* ПОДСВЕТКА */
+.my-message {
+    background: #2a003a;
+    border-left: 3px solid #c77dff;
+}
+
+.reply-to-me {
+    background: #002a1a;
+    border-left: 3px solid #4cffb2;
+}
+
+.reply {
+    font-size: 12px;
+    color: gray;
+}
+
+/* INPUT */
+.input {
+    display: flex;
+    padding: 10px;
+    background: #1e1e1e;
+}
+
+input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: #2a2a2a;
+    color: white;
+}
+
+.send-btn {
+    margin-left: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    background: var(--gradient);
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.send-btn:hover {
+    transform: scale(1.05);
+}
+
+.menu-avatar {
+    border: 2px solid transparent;
+}
+
+.menu-avatar.founder {
+    border-color: gold;
+}
+
+.menu-avatar.moderator {
+    border-color: violet;
+}
+
+#createCommunityBtn {
+    display: none;
+
+    margin: 14px auto;
+    padding: 12px 20px;
+
+    border: none;
+    border-radius: 14px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #00c6ff,
+            #00e1ff,
+            #4facfe
+        );
+
+    color: white;
+
+    font-size: 14px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition:
+        transform .2s,
+        box-shadow .2s;
+
+    box-shadow:
+        0 6px 18px rgba(0,198,255,.25);
+
+    width: fit-content;
+}
+
+#createCommunityBtn:hover {
+    transform:
+        translateY(-2px);
+
+    box-shadow:
+        0 10px 24px rgba(0,198,255,.45);
+}
+
+#createCommunityBtn:active {
+    transform:
+        scale(.98);
+}
+
+#createCommunityBtn::before {
+    content: "+";
+    margin-right: 8px;
+    font-size: 16px;
+}
+
+</style>
+</head>
+
+<div id="createCommunityModal" style="
+display:none;
+position:fixed;
+top:0; left:0;
+width:100%; height:100%;
+background:#000000aa;
+z-index:1000;
+">
+
+<div style="
+background:#1e1e1e;
+width:400px;
+margin:50px auto;
+padding:20px;
+border-radius:16px;
+max-height:80vh;
+overflow-y:auto;
+">
+
+<h3 id="modalTitle">Создать сообщество</h3>
+
+<input id="commName" placeholder="Название" style="width:100%; box-sizing:border-box;"><br><br>
+<input id="commDesc" placeholder="Описание" style="width:100%; box-sizing:border-box;"><br><br>
+
+<b>Участники:</b><br><br>
+<div id="commUsers" style="max-height:300px; overflow-y:auto;"></div>
+
+<br>
+<button onclick="createCommunity()" id="submitCommunityBtn">Создать</button>
+<button onclick="closeCreateCommunity()">Отмена</button>
+
+</div>
+</div>
+
+<div id="mailModal" style="
+display:none;
+position:fixed;
+top:0; left:0;
+width:100%; height:100%;
+background:#000000aa;
+z-index:1000;
+">
+
+<div style="
+background:#1e1e1e;
+width:500px;
+margin:50px auto;
+padding:20px;
+border-radius:16px;
+max-height:85vh;
+overflow-y:auto;
+">
+
+<h3>Отправить файл</h3>
+
+<div id="receivers"></div>
+<button onclick="addReceiver()">+ Добавить получателя</button>
+
+<br><br>
+
+<b>Заголовок</b>
+<input id="mailTitle" placeholder="Введите заголовок" style="width:100%; box-sizing:border-box;">
+
+<br><br>
+
+<b>Сообщение</b>
+<textarea id="mailText" style="width:100%; height:120px;"></textarea>
+
+<br><br>
+
+<b>Файлы</b>
+<div id="dropZone" style="
+border:2px dashed #555;
+padding:20px;
+text-align:center;
+border-radius:12px;
+">
+Перетащите файлы сюда или нажмите
+<input type="file" id="fileInput" multiple style="display:none;">
+</div>
+
+<div id="fileList"></div>
+
+<br>
+
+<button onclick="sendMail()" style="
+background:linear-gradient(90deg,#00ff9d,#00c6ff);
+border:none;
+padding:10px;
+border-radius:10px;
+cursor:pointer;
+width:100%;
+">
+Отправить
+</button>
+
+<button onclick="closeMail()">Отмена</button>
+
+</div>
+</div>
+
+<div id="incomingModal" style="
+display:none;
+position:fixed;
+top:0; left:0;
+width:100%; height:100%;
+background:#000000aa;
+z-index:2000;
+">
+
+<div style="
+background:#1e1e1e;
+width:350px;
+margin:100px auto;
+padding:20px;
+border-radius:16px;
+text-align:center;
+">
+
+<h3>Новое входящее</h3>
+
+<div id="incomingInfo"></div>
+
+<br>
+
+<button onclick="acceptFile()">✅ Принять</button>
+<button onclick="declineFile()">❌ Отклонить</button>
+
+</div>
+</div>
+
+<body>
+
+<div class="header">
+    <div class="logo">LoCall</div>
+    <div>Чат Меню</div>
+    <button class="user-btn">{{ username }}</button>
+	<div class="user-menu" id="userMenu">
+		<img id="menuAvatar" class="menu-avatar">
+
+		<div class="menu-username">{{ username }}</div>
+
+		<div class="menu-info">
+        Подключен к серверу <b id="serverIp"></b>
+		</div>
+
+		<div class="menu-info">
+        Статус: <b id="userRole">User</b>
+		</div>
+
+		<button class="leave-btn" onclick="leaveChat()">
+			Покинуть сеть
+		</button>
+	</div>
+</div>
+
+<div class="container">
+
+<div class="sidebar">
+    <button class="menu-btn active" id="chatBtn">
+        <img id="chatIcon" src="/static/chat.png">
+        <span id="chatText">Чат</span>
+    </button>
+
+    <button class="menu-btn" id="communityBtn">
+		<img id="groupsIcon" src="/static/groups.png"> Сообщества
+	</button>
+
+	<button class="menu-btn" id="mailBtn">
+		<img src="/static/mail.png"> Обмен Файлами
+	</button>
+
+	<button class="menu-btn" id="resourcesBtn">
+		<img src="/static/others.png"> Ресурсы
+	</button>
+	
+	<button class="menu-btn" id="adminBtn" style="display:none;">
+        <img src="/static/settings.png"> Панель управления
+    </button>
+	
+	<div id="usersList" style="margin-top: 10px; font-size: 13px;"></div>
+	
+    <div class="version">LoCall Alpha 0.0.0000</div>
+</div>
+
+<div class="chat">
+	
+	<div id="communityHeader" style="display:none; padding:10px;">
+		<button onclick="backToCommunities()">⬅ Назад</button>
+		<span id="communityTitle"></span>
+	</div>
+	
+	<button id="createCommunityBtn" style="display:none;">
+		Создать сообщество
+	</button>
+	
+	<div id="messages"></div>
+
+    <div class="input" id="chatInput">
+        <input id="msg" placeholder="Введите сообщение...">
+        <button class="send-btn" onclick="sendMsg()">➤</button>
+    </div>
+</div>
+
+</div>
+
+<audio id="ringSound" src="/static/ring.mp3" loop></audio>
+<audio id="sendSound" src="/static/send.mp3"></audio>
+<audio id="receiveSound" src="/static/receive.mp3"></audio>
+<audio id="loginSound" src="/static/login.mp3"></audio>
+<audio id="exitSound" src="/static/exit.mp3"></audio>
+<audio id="serverSound" src="/static/server.mp3"></audio>
+
+<script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+<script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+const sendSound = document.getElementById("sendSound");
+const receiveSound = document.getElementById("receiveSound");
+const loginSound = document.getElementById("loginSound");
+const exitSound = document.getElementById("exitSound");
+const serverSound = document.getElementById("serverSound");
+const socket = io();
+
+let isEditing = false;
+
+let globalMessages = [];
+let communityMessages = {};
+
+const messages = document.getElementById("messages");
+const input = document.getElementById("msg");
+
+const userBtn = document.querySelector(".user-btn");
+const userMenu = document.getElementById("userMenu");
+
+let unreadGlobal = 0;
+let unreadCommunities = 0;
+
+let peer = null;
+let dataChannel = null;
+
+const config = {
+    iceServers: [
+        { urls: "stun:stun.l.google.com:19302" }
+    ]
+};
+
+function copyServerLink() {
+
+    const input =
+        document.getElementById("serverLink");
+
+    navigator.clipboard.writeText(input.value);
+
+}
+
+function showDemoMessage() {
+
+    if (document.getElementById("demoToast")) return;
+
+    let div = document.createElement("div");
+
+    div.id = "demoToast";
+
+    div.innerHTML =
+        "⚠️ Данная функция недоступна в демоверсии";
+
+    div.style.cssText = `
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1e1e1e;
+        border: 1px solid #444;
+        color: white;
+
+        padding: 14px 22px;
+
+        border-radius: 14px;
+
+        box-shadow:
+            0 0 20px rgba(161,0,255,.35);
+
+        z-index: 99999;
+
+        animation:
+            fadeIn .2s ease;
+    `;
+
+    document.body.appendChild(div);
+
+    setTimeout(() => {
+        div.remove();
+    }, 2500);
+}
+
+document.getElementById("mailBtn")
+.addEventListener("click", function(e){
+    e.preventDefault();
+    showDemoMessage();
+});
+
+document.getElementById("resourcesBtn")
+.addEventListener("click", function(e){
+    e.preventDefault();
+    showDemoMessage();
+});
+
+function updateCreateButton() {
+    const btn = document.getElementById("createCommunityBtn");
+
+    if (currentView === "communities" &&
+        (role === "moderator" || role === "founder")) {
+        btn.style.display = "block";
+    } else {
+        btn.style.display = "none";
+    }
+}
+
+function getAvatar(role, type) {
+    if (type === "system") return "/static/server.png";
+    if (role === "moderator") return "/static/moderator.png";
+    if (role === "founder") return "/static/founder.png";
+    // если появится роль crewcreator в будущем — можно добавить:
+    // if (role === "crewcreator") return "/static/crewcreator.png";
+    return "/static/user.png";
+}
+
+userBtn.onclick = () => {
+    userMenu.style.display =
+        userMenu.style.display === "flex" ? "none" : "flex";
+};
+
+let role = "{{ role | default('user') }}";
+const serverIp = "{{ server_ip }}";
+console.log("МОЯ РОЛЬ:", role);
+let founderName = ""; // будет заполнено при загрузке
+
+// IP сервера
+document.getElementById("serverIp").textContent = location.host;
+
+// роль
+document.getElementById("userRole").textContent = role;
+
+// аватар
+let avatarPath = getAvatar(role, "user");
+document.getElementById("menuAvatar").src = avatarPath;
+
+// теперь можно добавлять класс
+const avatarEl = document.getElementById("menuAvatar");
+avatarEl.classList.add(role);
+
+function leaveChat() {
+    window.location.href = "/";
+}
+
+// chat | communities | community_chat
+
+// закрытие при клике вне меню
+
+function toggleMenu() {
+    if (userMenu.style.display === "flex") {
+        userMenu.style.display = "none";
+    } else {
+        userMenu.style.display = "flex";
+    }
+}
+
+userBtn.onclick = toggleMenu;
+
+let replyTo = null;
+let replyUser = null;
+
+let unread = 0;
+let hasMention = false;
+let firstLoad = true;
+
+let currentView = "chat"; // chat | communities | community_chat
+let mailMessages = [];
+let currentCommunity = null;
+
+let seenMessages = new Set();
+
+let pendingCandidates = [];
+
+let webrtcTarget = null;
+
+const chatBtn = document.getElementById("chatBtn");
+const communityBtn = document.getElementById("communityBtn");
+
+function openMailView(mail) {
+    messages.innerHTML = "";
+
+    let title = document.createElement("div");
+    title.className = "username";
+    title.innerText = mail.title;
+
+    let text = document.createElement("div");
+    text.innerText = mail.text;
+
+    let back = document.createElement("button");
+    back.innerText = "⬅ Назад";
+    back.onclick = renderMail;
+
+    messages.appendChild(back);
+    messages.appendChild(title);
+    messages.appendChild(text);
+}
+
+function renderMail() {
+    messages.innerHTML = "";
+
+    // кнопка "новое письмо"
+    const btn = document.createElement("button");
+    btn.textContent = "✉ Новое письмо";
+    btn.style.marginBottom = "10px";
+    btn.onclick = openMail;
+
+    messages.appendChild(btn);
+
+    // если нет писем
+    if (mailMessages.length === 0) {
+        let empty = document.createElement("div");
+        empty.style.opacity = "0.6";
+        empty.innerText = "Нет отправленных или полученных файлов.";
+        messages.appendChild(empty);
+        return;
+    }
+
+    // список писем
+    mailMessages.forEach(m => {
+        let div = document.createElement("div");
+        div.className = "message";
+        div.style.cursor = "pointer";
+
+        div.innerHTML = `
+            <div>
+                <div class="username">${m.title || "Без заголовка"}</div>
+                <div style="font-size:12px; opacity:0.7;">
+                    ${m.from} → ${m.to.join(", ")}
+                </div>
+            </div>
+        `;
+
+        div.onclick = () => {
+            openMailView(m);
+        };
+
+        messages.appendChild(div);
+    });
+}
+
+const mailBtn = document.getElementById("mailBtn");
+
+//mailBtn.onclick = () => {
+    //currentView = "mail";
+
+    //chatBtn.classList.remove("active");
+    //communityBtn.classList.remove("active");
+    //mailBtn.classList.add("active");
+
+    //renderMail();
+//};
+
+communityBtn.onclick = () => {
+    currentView = "communities";
+    updateInputVisibility();
+	updateCreateButton();
+    unreadCommunities = 0;
+    updateGroupsIcon();
+
+    chatBtn.classList.remove("active");
+    communityBtn.classList.add("active");
+
+	updateChatIcon();
+	updateGroupsIcon();
+
+    messages.innerHTML = ""; // очищаем только UI
+	;
+    loadCommunities(); // НЕ render()
+};
+
+let currentRequest = null;
+const ring = document.getElementById("ringSound");
+
+socket.on("incoming_file_request", data => {
+    currentRequest = data;
+	webrtcTarget = data.from;
+    document.getElementById("incomingModal").style.display = "block";
+
+    document.getElementById("incomingInfo").innerHTML = `
+        <b>${data.from}</b><br>
+        ${data.title || "Без заголовка"}<br>
+        Файлов: ${data.file_count}
+    `;
+
+    ring.currentTime = 0;
+    ring.play().catch(() => {});
+});
+
+function acceptFile() {
+    ring.pause();
+
+    socket.emit("file_response", {
+        id: currentRequest.id,
+        to: webrtcTarget,
+        status: "accepted"
+    });
+
+    startWebRTC(false); // 👈 получатель
+
+    closeIncoming();
+}
+
+function declineFile() {
+    ring.pause();
+
+    socket.emit("file_response", {
+        id: currentRequest.id,
+        to: webrtcTarget,
+        status: "declined"
+    });
+
+    closeIncoming();
+}
+
+function closeIncoming() {
+    document.getElementById("incomingModal").style.display = "none";
+    currentRequest = null;
+}
+
+chatBtn.onclick = () => {
+    currentView = "chat";
+    updateInputVisibility();
+	updateCreateButton()
+	
+    unreadGlobal = 0;
+    updateChatIcon();
+
+    communityBtn.classList.remove("active");
+    chatBtn.classList.add("active");
+
+	updateChatIcon();
+	updateGroupsIcon();
+	
+    document.getElementById("communityHeader").style.display = "none";
+	;
+    render(); // ← ВОТ ЭТОГО НЕ ХВАТАЛО
+};
+
+const createBtn = document.getElementById("createCommunityBtn");
+createBtn.onclick = openCreateCommunity;
+
+function openMail() {
+    document.getElementById("mailModal").style.display = "block";
+    loadUsersForMail();
+}
+
+function closeMail() {
+    document.getElementById("mailModal").style.display = "none";
+}
+
+let allUsers = [];
+
+function loadUsersForMail() {
+    socket.emit("get_users_for_mail"); // используем уже готовое
+}
+
+socket.on("users_for_mail", users => {
+    allUsers = users;
+    document.getElementById("receivers").innerHTML = "";
+    addReceiver();
+});
+
+function addReceiver() {
+    let select = document.createElement("select");
+
+    allUsers.forEach(u => {
+        let opt = document.createElement("option");
+        opt.value = u.username;
+        opt.textContent = u.username;
+        select.appendChild(opt);
+    });
+
+    document.getElementById("receivers").appendChild(select);
+}
+
+let selectedFiles = [];
+
+const dropZone = document.getElementById("dropZone");
+const fileInput = document.getElementById("fileInput");
+
+dropZone.onclick = () => fileInput.click();
+
+fileInput.onchange = e => {
+    addFiles(e.target.files);
+};
+
+dropZone.ondragover = e => {
+    e.preventDefault();
+    dropZone.style.borderColor = "#00ff9d";
+};
+
+dropZone.ondragleave = () => {
+    dropZone.style.borderColor = "#555";
+};
+
+dropZone.ondrop = e => {
+    e.preventDefault();
+    dropZone.style.borderColor = "#555";
+    addFiles(e.dataTransfer.files);
+};
+
+function addFiles(files) {
+    for (let f of files) {
+        selectedFiles.push(f);
+    }
+    renderFiles();
+}
+
+function renderFiles() {
+    const list = document.getElementById("fileList");
+    list.innerHTML = "";
+
+    selectedFiles.forEach((f, i) => {
+        let div = document.createElement("div");
+        div.textContent = f.name + " ❌";
+        div.style.cursor = "pointer";
+
+        div.onclick = () => {
+            selectedFiles.splice(i, 1);
+            renderFiles();
+        };
+
+        list.appendChild(div);
+    });
+}
+
+function sendMail() {
+    let receivers = [];
+    document.querySelectorAll("#receivers select").forEach(s => {
+        receivers.push(s.value);
+    });
+
+    let title = document.getElementById("mailTitle").value;
+    let text = document.getElementById("mailText").value;
+	
+	socket.emit("send_file_request", {
+		receivers,
+		title,
+		text,
+		files: selectedFiles.map(f => f.name)
+	});
+	
+    let mail = {
+        id: Date.now(),
+        from: "{{ username }}",
+        to: receivers,
+        title: title,
+        text: text,
+        files: selectedFiles
+    };
+
+    mailMessages.push(mail);
+
+    closeMail();
+    renderMail();
+	
+	selectedFiles = [];
+	renderFiles();
+}
+
+function joinCommunity(id) {
+    socket.emit("join_community", { id: id });
+}
+
+let communityCreator = null;
+
+socket.on("joined_community", data => {
+    currentView = "community_chat";
+	currentCommunity = data.id;
+    communityCreator = data.creator;
+	
+	updateCreateButton();
+    
+	//const editBtn = document.getElementById("editCommunityBtn");
+
+    //if (role === "founder" || "{{ username }}" === communityCreator) {
+    //    editBtn.style.display = "block";
+    //} else {
+    //    editBtn.style.display = "none";
+    //}
+
+    updateInputVisibility();
+	
+    messages.innerHTML = "";
+	render();
+    document.getElementById("communityHeader").style.display = "block";
+    document.getElementById("communityTitle").innerText =
+        "Сообщество " + data.name;
+});
+
+function backToCommunities() {
+    currentView = "communities";
+	updateCreateButton();
+	updateInputVisibility();
+    loadCommunities();
+
+    document.getElementById("communityHeader").style.display = "none";
+}
+
+/* SCROLL FIX */
+function isAtBottom() {
+    return messages.scrollHeight - messages.scrollTop <= messages.clientHeight + 50;
+}
+
+function updateChatIcon() {
+
+    const icon =
+        document.getElementById("chatIcon");
+
+    const active =
+        currentView === "chat";
+
+    if (active) {
+        icon.src =
+            unreadGlobal > 0
+            ? "/static/newinchat.png"
+            : "/static/inchat.png";
+    }
+    else {
+        icon.src =
+            unreadGlobal > 0
+            ? "/static/newchat.png"
+            : "/static/chat.png";
+    }
+}
+
+function updateGroupsIcon() {
+
+    const icon =
+        document.getElementById("groupsIcon");
+
+    const active =
+        currentView === "communities" ||
+        currentView === "community_chat";
+
+    if (active) {
+        icon.src =
+            unreadCommunities > 0
+            ? "/static/newingroups.png"
+            : "/static/ingroups.png";
+    }
+    else {
+        icon.src =
+            unreadCommunities > 0
+            ? "/static/newgroups.png"
+            : "/static/groups.png";
+    }
+}
+
+function updateInputVisibility() {
+    const inputBlock = document.getElementById("chatInput");
+
+    if (currentView === "chat" || currentView === "community_chat") {
+        inputBlock.style.display = "flex";
+    } else {
+        inputBlock.style.display = "none";
+    }
+}
+
+/* BADGE */
+function updateBadge() {
+    let text = "Чат";
+
+    if (unread > 0) {
+        text = (hasMention ? "@ " : "") + "[" + unread + "] " + text;
+        document.getElementById("chatIcon").src = "/static/newchat.png";
+    } else {
+        document.getElementById("chatIcon").src = "/static/chat.png";
+    }
+
+    document.getElementById("chatText").textContent = text;
+}
+
+if (role === "moderator" || role === "founder") {
+    // показываем кнопку "Панель управления"
+}
+
+if (role === "founder") {
+    // показываем MasterKey и управление ролями
+}
+
+if (role === "moderator" || role === "founder") {
+    document.getElementById("adminBtn").style.display = "flex";
+}
+
+function render() {
+    messages.innerHTML = "";
+
+    seenMessages.clear(); // 🔥 ВОТ ЭТО КРИТИЧЕСКИ ВАЖНО
+
+    if (currentView === "chat") {
+        globalMessages.forEach(createMessage);
+    }
+
+    if (currentView === "community_chat") {
+        (communityMessages[currentCommunity] || []).forEach(createMessage);
+    }
+}
+
+/* SEND */
+let lastSend = 0;
+
+function sendMsg() {
+    let text = input.value.trim();
+    if (!text) return;
+
+    if (text.length > 150) {
+        alert("Максимум 150 символов");
+        return;
+    }
+
+    let now = Date.now();
+    if (now - lastSend < 5000) {
+        alert("Подождите 5 секунд перед отправкой");
+        return;
+    }
+
+    lastSend = now;
+
+    socket.emit("send_message", {
+		text: text,
+		reply: replyTo,
+		reply_to_user: replyUser,
+		community_id: currentView === "community_chat" ? currentCommunity : null
+	});
+
+    input.value = "";
+	replyTo = null;
+    replyUser = null;
+}
+
+function startWebRTC(isInitiator) {
+	
+    if (!webrtcTarget) {
+        console.warn("Нет цели для WebRTC");
+        return;
+    }
+
+    peer = new RTCPeerConnection(config);
+
+    peer.onicecandidate = e => {
+		if (e.candidate) {
+			socket.emit("webrtc_signal", {
+				to: webrtcTarget,
+				candidate: e.candidate
+			});
+		}
+	};
+	
+	peer.onconnectionstatechange = () => {
+		console.log("🔗 connection:", peer.connectionState);
+	};
+
+	peer.oniceconnectionstatechange = () => {
+		console.log("❄ ICE:", peer.iceConnectionState);
+	};
+	
+    if (isInitiator) {
+        dataChannel = peer.createDataChannel("chat");
+
+        dataChannel.onopen = () => {
+            console.log("✅ Соединение установлено");
+            dataChannel.send("Привет! Соединение работает 🚀");
+        };
+    } else {
+        peer.ondatachannel = e => {
+			dataChannel = e.channel;
+
+			dataChannel.onopen = () => {
+				console.log("🟢 Канал открыт (B)");
+			};
+		
+			dataChannel.onmessage = msg => {
+				console.log("📩 Получено:", msg.data);
+			};
+		};
+	}
+	
+    if (isInitiator) {
+        peer.createOffer().then(offer => {
+            peer.setLocalDescription(offer);
+
+            socket.emit("webrtc_signal", {
+                to: webrtcTarget,
+                offer: offer
+            });
+        });
+    }
+}
+
+socket.on("webrtc_signal", async data => {
+	console.log("📡 SIGNAL:", data);
+    if (!peer) startWebRTC(false);
+
+    if (data.offer) {
+        await peer.setRemoteDescription(data.offer);
+		for (let c of pendingCandidates) {
+			await peer.addIceCandidate(c);
+		}
+		pendingCandidates = [];
+		
+		
+        let answer = await peer.createAnswer();
+        await peer.setLocalDescription(answer);
+
+        socket.emit("webrtc_signal", {
+            to: data.from,
+            answer: answer
+        });
+    }
+
+    if (data.answer) {
+        await peer.setRemoteDescription(data.answer);
+		for (let c of pendingCandidates) {
+			await peer.addIceCandidate(c);
+		}
+		pendingCandidates = [];
+    }
+
+    if (data.candidate) {
+		if (peer.remoteDescription) {
+			await peer.addIceCandidate(data.candidate);
+		} else {
+			pendingCandidates.push(data.candidate);
+		console.log("ICE:", data.candidate);
+		}
+	}
+});
+
+socket.on("file_response_result", data => {
+    if (data.status === "accepted") {
+        alert(`${data.from} принял передачу`);
+        startWebRTC(true); // 👈 отправитель
+		console.log("TARGET:", webrtcTarget);
+    } else {
+        alert(`${data.from} отклонил передачу`);
+    }
+});
+
+input.addEventListener("keypress", e => {
+    if (e.key === "Enter") sendMsg();
+});
+
+
+function loadCommunities() {
+    socket.emit("get_communities");
+}
+
+/* MESSAGE */
+function createMessage(data) {
+	if (data.id) {
+		if (seenMessages.has(data.id)) return;
+		seenMessages.add(data.id);
+	}
+	console.log("👉 РЕНДЕРЮ:", data);
+    let div = document.createElement("div");
+    div.className = "message";
+
+    if (data.sender === "{{ username }}") div.classList.add("my-message");
+    if (data.reply_to_user === "{{ username }}") div.classList.add("reply-to-me");
+	console.log("USERNAME:", "{{ username }}");
+	
+
+    let avatar = document.createElement("img");
+    avatar.className = "avatar";
+
+    if (data.type === "system") avatar.src = "/static/server.png";
+    else if (data.role === "moderator") avatar.src = "/static/moderator.png";
+    else if (data.role === "founder") avatar.src = "/static/founder.png";
+    else avatar.src = "/static/user.png";
+
+    let content = document.createElement("div");
+
+	if (data.type === "system") {
+		div.style.justifyContent = "center";
+
+		let text = document.createElement("div");
+		text.style.opacity = "0.6";
+		text.style.fontSize = "13px";
+		text.textContent = data.text;
+
+		div.appendChild(text);
+		messages.appendChild(div);
+		return;
+	}
+
+    if (data.reply) {
+        let r = document.createElement("div");
+        r.className = "reply";
+        r.textContent = data.reply;
+        content.appendChild(r);
+    }
+	
+	let name = document.createElement("div");
+	name.className = "username";
+	name.textContent = data.sender || "server";
+	content.appendChild(name);
+	
+    let text = document.createElement("div");
+    text.textContent = data.text;
+    content.appendChild(text);
+
+    let btn = document.createElement("button");
+    btn.textContent = "↩";
+    btn.onclick = () => {
+        replyTo = data.text;
+        replyUser = data.sender;
+        input.value = "Ответ на " + (data.sender || "сервер") + ": ";
+    };
+
+    content.appendChild(btn);
+
+    div.appendChild(avatar);
+    div.appendChild(content);
+
+    let shouldScroll = isAtBottom();
+    messages.appendChild(div);
+
+    if (shouldScroll) {
+        messages.scrollTop = messages.scrollHeight;
+    }
+}
+
+function muteUser(username) {
+    socket.emit("mute_user", { username: username });
+}
+
+function toggleMute(username, el) {
+    if (el.checked) {
+        // снимаем restrict
+        let restrict = el.parentElement.parentElement.querySelectorAll("input")[1];
+        restrict.checked = false;
+    }
+
+    socket.emit("toggle_mute", {
+        username: username
+    });
+}
+
+function toggleRestrict(username, el) {
+    if (el.checked) {
+        // снимаем mute
+        let mute = el.parentElement.parentElement.querySelectorAll("input")[0];
+        mute.checked = false;
+    }
+
+    socket.emit("toggle_restrict", {
+        username: username
+    });
+}
+
+function openEditCommunity() {
+    isEditing = true;
+    
+    document.getElementById("createCommunityModal").style.display = "block";
+    document.getElementById("modalTitle").innerText = "Редактировать сообщество";
+    document.getElementById("submitCommunityBtn").innerText = "Сохранить";
+    
+    socket.emit("get_community_data", {
+        id: currentCommunity
+    });
+}
+
+function openCreateCommunity() {
+
+    isEditing = false;
+    currentCommunity = null;
+
+    document.getElementById("createCommunityModal").style.display = "block";
+
+    document.getElementById("modalTitle").innerText =
+        "Создать сообщество";
+
+    document.getElementById("submitCommunityBtn").innerText =
+        "Создать";
+
+    document.getElementById("commName").value = "";
+    document.getElementById("commDesc").value = "";
+
+    const list =
+        document.getElementById("commUsers");
+
+    list.innerHTML =
+        "Загрузка участников...";
+
+    socket.emit("get_users_for_community");
+}
+
+function closeCreateCommunity() {
+    document.getElementById("createCommunityModal").style.display = "none";
+}
+
+/* EVENTS */
+
+socket.on("user_list", users => {
+    const list = document.getElementById("usersList");
+    const admin = document.getElementById("adminUsers");
+
+    list.innerHTML = "<b>Участники:</b><br>";
+
+    if (admin) {
+        admin.innerHTML = "";
+    }
+
+    users.forEach(u => {
+        list.innerHTML += "• " + u.username + "<br>";
+
+        if (admin) {
+            admin.innerHTML += `
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                    <div>${u.username}</div>
+
+                    <div>
+                        <label style="color:red;">
+                            <input type="checkbox"
+                                onchange="toggleMute('${u.username}', this)">
+                            Заглушить
+                        </label>
+
+                        <label style="color:orange;">
+                            <input type="checkbox"
+                                onchange="toggleRestrict('${u.username}', this)">
+                            Ограничить
+                        </label>
+                    </div>
+                </div>
+            `;
+        }
+    });
+});
+
+socket.on("notify", data => {
+    let inputBox = document.getElementById("msg");
+
+    if (data.type === "mute") {
+        if (data.status) {
+            inputBox.disabled = true;
+            inputBox.placeholder = "Модераторы запретили вам отправлять сообщения в чат.";
+        } else {
+            inputBox.disabled = false;
+            inputBox.placeholder = "Введите сообщение...";
+        }
+    }
+
+    if (data.type === "restrict") {
+        if (data.status) {
+            inputBox.disabled = true;
+            inputBox.placeholder = "Модераторы ограничили вам возможность просматривать новые сообщения";
+        } else {
+            inputBox.disabled = false;
+            inputBox.placeholder = "Введите сообщение...";
+        }
+    }
+});
+
+socket.on("user_state_update", data => {
+    // тут потом обновим чекбоксы (следующий шаг)
+});
+
+document.getElementById("adminBtn").onclick = () => {
+    document.getElementById("adminPanel").style.display = "block";
+};
+
+function closeAdmin() {
+    document.getElementById("adminPanel").style.display = "none";
+}
+
+socket.on("users_for_community", users => {
+    const list = document.getElementById("commUsers");
+    list.innerHTML = "";
+
+    users.forEach(u => {
+        let row = document.createElement("div");
+        row.className = "user-row";
+
+        let checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = u.username;
+
+        let name = document.createElement("span");
+        name.textContent = u.username;
+
+        // оффлайн — тусклее
+        if (!u.online) {
+            name.style.opacity = "0.4";
+        }
+
+        // founder закреплён
+        if (u.role === "founder") {
+            checkbox.checked = true;
+            checkbox.disabled = true;
+        }
+
+        row.appendChild(checkbox);
+        row.appendChild(name);
+
+        list.appendChild(row);
+    });
+});
+
+function openEdit(id) {
+    socket.emit("get_community_data", { id: id });
+}
+
+function createCommunity() {
+    const name = document.getElementById("commName").value;
+    const desc = document.getElementById("commDesc").value;
+    const checkboxes = document.querySelectorAll("#commUsers input:checked");
+    let members = [];
+    checkboxes.forEach(c => members.push(c.value));
+
+    if (isEditing && currentCommunity) {
+        // Редактирование существующего сообщества
+        socket.emit("edit_community", {
+            id: currentCommunity,
+            name: name,
+            description: desc,
+            members: members
+        });
+    } else {
+        // Создание нового сообщества
+        socket.emit("create_community", {
+            name: name,
+            description: desc,
+            members: members
+        });
+    }
+
+    closeCreateCommunity();
+    
+    // Сбрасываем currentCommunity после создания/редактирования
+    currentCommunity = null;
+    isEditing = false;
+    
+    // Обновляем список сообществ
+    if (currentView === "communities") {
+        setTimeout(() => {
+            loadCommunities();
+        }, 300); // небольшая задержка, чтобы сервер успел обработать
+    }
+}
+
+socket.on("community_data", data => {
+    document.getElementById("commName").value = data.name;
+    document.getElementById("commDesc").value = data.description;
+
+    socket.emit("get_users_for_community");
+
+    setTimeout(() => {
+        document.querySelectorAll("#commUsers input").forEach(cb => {
+            cb.checked = data.members.includes(cb.value);
+        });
+    }, 100);
+});
+
+socket.on("community_history", list => {
+    communityMessages[currentCommunity] = list;
+    render();
+});
+
+socket.on("community_message", data => {
+
+    const cid = currentCommunity;
+
+    if (!communityMessages[cid]) {
+        communityMessages[cid] = [];
+    }
+
+    communityMessages[cid].push(data);
+
+    if (currentView !== "community_chat") {
+        unreadCommunities++;
+        updateGroupsIcon();
+        return;
+    }
+
+    createMessage(data);
+	
+	    // --- ЗВУКИ ---
+    if (data.type === "system") {
+        if (data.text.includes("присоединился")) loginSound.play();
+        else exitSound.play();
+        return;
+    }
+
+    if (data.sender === "{{ username }}") {
+        sendSound.play();
+    } else {
+        receiveSound.play();
+    }
+
+    if (data.reply_to_user === "{{ username }}") {
+        serverSound.play();
+    }
+});
+
+let historyLoaded = false;
+
+socket.on("connect", () => {
+    socket.emit("get_history");
+    socket.emit("get_founder_name"); // запрашиваем имя основателя
+});
+
+socket.on("founder_name", name => {
+    founderName = name;
+});
+
+socket.on("history_full", list => {
+    globalMessages = [];
+    seenMessages.clear(); // 🔥 важно
+    globalMessages = list;
+    render();
+});
+
+socket.on("communities_list", list => {
+	
+	if (currentView !== "communities") {
+        // просто обновляем данные, но НЕ трогаем UI
+        window.cachedCommunities = list;
+        return;
+	}
+    messages.innerHTML = "";
+
+    if (list.length === 0) {
+        let empty = document.createElement("div");
+        empty.innerText = "Вы не были приглашены ни в одно сообщество.";
+        messages.appendChild(empty);
+        return;
+    }
+
+    list.forEach(c => {
+        let div = document.createElement("div");
+        div.className = "message";
+        div.style.cursor = "pointer";
+        div.style.display = "flex";
+        div.style.justifyContent = "space-between";
+        div.style.alignItems = "center";
+
+        // Информационный блок (название + описание)
+        let infoDiv = document.createElement("div");
+        infoDiv.innerHTML = `
+            <div class="username">${c.name}</div>
+            <div style="font-size:12px; opacity:0.7;">${c.description}</div>
+        `;
+        div.appendChild(infoDiv);
+
+        // Кнопка ⚙ для создателя сообщества
+        if (role === "founder" || "{{ username }}" === c.creator) {
+            let editBtn = document.createElement("button");
+            editBtn.innerHTML = "⚙";
+            editBtn.style.background = "none";
+            editBtn.style.border = "none";
+            editBtn.style.color = "gold";
+            editBtn.style.fontSize = "18px";
+            editBtn.style.cursor = "pointer";
+            editBtn.style.padding = "5px 10px";
+            editBtn.onclick = (e) => {
+                e.stopPropagation();          // не даём сработать переходу в чат
+                currentCommunity = c.id;
+                openEditCommunity();
+            };
+            div.appendChild(editBtn);
+        }
+
+        // Переход в чат при клике на карточку
+        div.onclick = () => joinCommunity(c.id);
+
+        messages.appendChild(div);
+    });
+});
+
+socket.on("community_kicked", data => {
+    if (currentCommunity === data.community_id) {
+        messages.innerHTML = "";
+
+        let msg = document.createElement("div");
+        msg.style.padding = "20px";
+        msg.style.opacity = "0.7";
+        msg.innerText = "Вы были исключены из сообщества модераторами.";
+
+        messages.appendChild(msg);
+
+        document.querySelector(".input").style.display = "none";
+    }
+});
+
+socket.on("message", data => {
+	console.log("🔥 ПРИШЛО В JS:", data);
+    globalMessages.push(data);
+
+     if (currentView !== "chat") {
+        unreadGlobal++;
+        updateChatIcon();
+        return;
+    }
+
+
+    createMessage(data);
+//    if (firstLoad) return;
+
+    /* UNREAD */
+    if (!isAtBottom()) {
+        unread++;
+        if (data.reply_to_user === "{{ username }}") hasMention = true;
+        updateBadge();
+    }
+
+    /* ЗВУКИ */
+
+    // системные
+    if (data.type === "system") {
+        if (data.text.includes("присоединился")) loginSound.play();
+        else exitSound.play();
+        return;
+    }
+
+    // своё сообщение
+    if (data.sender === "{{ username }}") {
+        sendSound.play();
+    } 
+    // чужое сообщение
+    else {
+        receiveSound.play();
+    }
+
+    // ответ на тебя
+    if (data.reply_to_user === "{{ username }}") {
+        serverSound.play();
+    }
+});
+
+
+/* SCROLL RESET */
+messages.addEventListener("scroll", () => {
+    if (isAtBottom()) {
+        unread = 0;
+        hasMention = false;
+        updateBadge();
+    }
+});
+
+function showFounderModal() {
+
+    const link = "http://" + serverIp + ":5000";
+
+    const input = document.getElementById("serverLink");
+    if (!input) return;
+
+    input.value = link;
+
+    const qrContainer = document.getElementById("qrcode");
+    qrContainer.innerHTML = "";
+
+    new QRCode(qrContainer, {
+        text: link,
+        width: 220,
+        height: 220,
+        colorDark: "#ffffff",
+        colorLight: "#000000",
+        correctLevel: QRCode.CorrectLevel.H
+    });
+
+    document.getElementById("founderModal").style.display = "block";
+}
+
+
+// Показываем окно только при role === "founder" и наличии параметра first=1
+const urlParams = new URLSearchParams(window.location.search);
+if (role === "founder") {
+    showFounderModal();
+    // Удаляем параметр из URL, чтобы не показывать окно при обновлении страницы
+    const newUrl = window.location.pathname;
+    window.history.replaceState({}, document.title, newUrl);
+}
+
+function closeFounderModal() {
+    document.getElementById("founderModal")
+        .style.display = "none";
+}
+
+updateChatIcon();
+updateGroupsIcon();
+updateCreateButton();
+setTimeout(() => firstLoad = false, 1000);
+
+window.addEventListener("DOMContentLoaded", () => {
+    if (role === "founder") {
+        showFounderModal();
+    }
+});
+
+</script>
+<div id="adminPanel" style="
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#000000cc;
+z-index:999;
+">
+
+<div style="
+background:#1e1e1e;
+width:400px;
+margin:50px auto;
+padding:20px;
+border-radius:16px;
+">
+
+<h3>Панель управления</h3>
+
+<div id="adminUsers"></div>
+
+<button onclick="closeAdmin()">Закрыть</button>
+
+</div>
+</div>
+
+<!-- QR MODAL -->
+<div id="founderModal" class="qr-modal">
+
+    <div class="qr-window">
+
+        <div class="qr-title">
+            Сеть создана
+        </div>
+
+        <div class="qr-subtitle">
+            Подключение к серверу LoCall
+        </div>
+
+        <div class="qr-label">
+            Ссылка сервера
+        </div>
+
+        <div class="qr-link-box">
+
+            <input
+                id="serverLink"
+                readonly
+            >
+
+            <button
+                class="copy-btn"
+                onclick="copyServerLink()"
+            >
+                Копировать
+            </button>
+
+        </div>
+
+        <div id="qrcode" class="qr-code"></div>
+
+        <div class="qr-hint">
+            Отсканируйте QR-код для подключения
+        </div>
+
+        <button
+            class="close-qr-btn"
+            onclick="closeFounderModal()"
+        >
+            Продолжить
+        </button>
+
+    </div>
+
+</div>
+
+</body>
+</html>
